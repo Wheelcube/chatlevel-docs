@@ -5,7 +5,7 @@ description: "List of supported event types and their payloads"
 
 ## connection.open
 
-A WhatsApp device successfully connected and authenticated.
+A WhatsApp device successfully connected and authenticated. Sent on every successful connect, including reconnects after an outage. `isNewLogin` is `true` only right after the device was paired by scanning a QR or entering a pairing code.
 
 <AccordionGroup>
   <Accordion title="Sample Request Body">
@@ -15,7 +15,8 @@ A WhatsApp device successfully connected and authenticated.
       "deviceId": 1234567,
       "data": {
         "displayName": "John Doe",
-        "phoneNumber": "+1234567890"
+        "phoneNumber": "+1234567890",
+        "isNewLogin": false
       },
       "timestamp": "2024-01-15T10:30:00.000Z"
     }
@@ -25,7 +26,7 @@ A WhatsApp device successfully connected and authenticated.
 
 ## connection.closed
 
-A WhatsApp device disconnected from the server.
+A WhatsApp device disconnected from the server. Short interruptions are retried automatically and are not reported. When the device stays unreachable (for about an hour) or must be paired again, `data` says why: `reason`, the WhatsApp `statusCode` and its `message`. Reconnects keep being attempted every 30 minutes unless WhatsApp refused the credentials; a `connection.open` follows when the device is back.
 
 <AccordionGroup>
   <Accordion title="Sample Request Body">
@@ -33,7 +34,11 @@ A WhatsApp device disconnected from the server.
     {
       "event": "connection.closed",
       "deviceId": 1234567,
-      "data": {},
+      "data": {
+        "reason": "unknown-405-slow-exhausted",
+        "statusCode": 405,
+        "message": "Connection Failure"
+      },
       "timestamp": "2024-01-15T10:35:00.000Z"
     }
     ```
